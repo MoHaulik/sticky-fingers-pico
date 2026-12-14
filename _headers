@@ -1,0 +1,17 @@
+/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
+# Never changes: three.js 0.150.1 and the fonts, kept here so a headset never waits on jsDelivr or Google.
+/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Models, sounds and pictures: rarely change, and a headset that has them should not ask again for a week.
+# (The page and the scripts stay no-cache: they have no version in their names, and old code must never run under a new page.)
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/snd/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

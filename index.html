@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>Sticky Fingers: steal a monster's eggs and eat them. Free hand-tracking game for Meta Quest 3 | NXT/WebXR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="She ate every hen in the valley and laid her own eggs in the nest. Pinch them out while she sleeps, freeze when she looks, eat them before they hatch. A free mixed-reality game for Meta Quest 3, played with bare hands in the browser. By NXT/WebXR.">
+<!-- TEST BUILD: noindex here and in _headers. Take both out, and add the canonical and og:url lines, when the game moves to its nxtwebxr.com address -->
+<meta name="robots" content="noindex"><meta name="author" content="Morten Haulik, NXT/WebXR">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NXT/WebXR"><meta property="og:title" content="Sticky Fingers: eat her eggs before they hatch"><meta property="og:description" content="Grab while she sleeps. Freeze when she looks. Mind the burps. A free mixed-reality game for Meta Quest 3, played with bare hands in the browser. By NXT/WebXR.">
+<meta property="og:image" content="https://www.nxtwebxr.com/stickyfingers/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sticky Fingers: a coiled three-eyed monster asleep round a nest of eggs on a table">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.nxtwebxr.com/stickyfingers/assets/og.jpg"><meta name="twitter:site" content="@NxtWebXR"><meta name="twitter:creator" content="@Haulik">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Sticky Fingers","description":"A free WebXR stealth game for Meta Quest 3, played sitting down with bare hands. A three-eyed monster ate every hen in the valley and laid her own eggs in the nest. Pinch the eggs out while she snores, freeze when she lifts her head, and eat them: every egg swallowed in one sleep is worth more than the last, three eggs make a burp, and burps wake her. She takes a finger from any hand she sees move.","genre":["Stealth","Arcade","Comedy","Mixed reality"],"gamePlatform":["WebXR","Meta Quest Browser"],"applicationCategory":"GameApplication","operatingSystem":"Any WebXR-capable headset browser","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"isFamilyFriendly":false,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"author":{"@type":"Person","name":"Morten Haulik","url":"https://x.com/Haulik"},"publisher":{"@type":"Organization","name":"NXT/WebXR","url":"https://www.nxtwebxr.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Sticky Fingers free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is nothing to buy, nothing to install and no account to make. It opens in the headset's browser."}},{"@type":"Question","name":"Do I need controllers?","acceptedAnswer":{"@type":"Answer","text":"No. It is made for hand tracking and nothing else: you pinch an egg, carry it to your mouth, and hold your hands still when she looks."}},{"@type":"Question","name":"Can I play sitting down?","acceptedAnswer":{"@type":"Answer","text":"Yes, it is made for it. The nest is placed in front of you at table height, and everything you touch is within arm's reach of a chair."}},{"@type":"Question","name":"How gory is it?","acceptedAnswer":{"@type":"Answer","text":"Bloody, in a horror-film way. She bites fingers off, they are swallowed, the stump squirts for a while, and a rotten egg comes back up over the table. The fingers are not yours and all ten are back when you start again. It is not a game for small children."}},{"@type":"Question","name":"How long does a game take?","acceptedAnswer":{"@type":"Answer","text":"About five minutes: three nests and one very large egg. Then you play it again for a better score, with more fingers left."}},{"@type":"Question","name":"Does it work without a headset?","acceptedAnswer":{"@type":"Answer","text":"The page shows the nest on any device, and on a computer you can try it with the mouse as a hand. It is made to be played in a headset."}}]}]}</script>
+<meta name="theme-color" content="#000000"><link rel="icon" href="favicon.png">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<!-- everything the nest is built from is asked for at once, not one file after another as each discovers the next -->
+<link rel="modulepreload" href="game.js"><link rel="modulepreload" href="core.js"><link rel="modulepreload" href="tex.js"><link rel="modulepreload" href="sfx.js"><link rel="modulepreload" href="mother.js"><link rel="modulepreload" href="vendor/three/build/three.module.min.js"><link rel="modulepreload" href="vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+<style>
+:root{--bar:clamp(58px,8vh,72px);--ink:#fff;--soft:rgba(255,255,255,.82);--faint:rgba(255,255,255,.55)}
+html,body{margin:0;min-height:100%;background:#000;color:var(--ink);font-family:Geist,'Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;display:block;touch-action:pan-y}
+.hide{display:none!important}
+#ov{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column}
+/* the poster is the live scene: she is asleep behind this overlay, breathing */
+.poster{position:relative;flex:1;overflow:hidden}
+.vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.62) 26%,transparent 54%),radial-gradient(120% 90% at 66% 48%,transparent 50%,rgba(0,0,0,.55) 100%)}
+.label{position:absolute;left:clamp(24px,5.5vw,88px);top:50%;translate:0 -50%;width:fit-content;opacity:0;animation:in 1.4s .25s ease-out forwards}
+.no{display:flex;align-items:center;gap:.75em;font:500 clamp(13.5px,1.25vw,19px)/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#fff}.no img{height:2.3em;width:auto;display:block}.no b{font-weight:500;color:#f2e7d2}
+h1{margin:clamp(12px,2vh,20px) 0 0 -.03em;font-family:'Grenze Gotisch',Georgia,serif;font-weight:700;font-size:clamp(60px,min(9.4vw,18vh),156px);line-height:.9;letter-spacing:-.005em;white-space:nowrap;color:#f2e7d2;text-shadow:0 0 .35em rgba(255,170,80,.18),0 .04em 0 rgba(0,0,0,.6)}
+/* a strip of tape under the title, and an egg that rolls along it and stops at the end */
+.t{display:inline-block;position:relative}
+.tape{position:relative;margin-top:clamp(12px,2vh,20px);height:clamp(1.5px,.175vw,2.75px);background:var(--ink);transform-origin:0 50%;transform:scaleX(0);animation:lay .7s .9s cubic-bezier(.2,.7,.2,1) forwards}
+.egg{position:absolute;right:0;bottom:calc(100% - 1px);width:clamp(13px,1.5vw,24px);aspect-ratio:1/1.28;background:#f1e7cb;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;opacity:0;animation:roll 1s 1.5s cubic-bezier(.2,.7,.2,1) forwards,wob 2.6s 3.2s ease-in-out infinite}
+.sub{margin-top:clamp(16px,2.6vh,26px);font-weight:300;font-size:clamp(18px,min(1.55vw,3vh),24px);line-height:1.4;color:var(--soft);white-space:nowrap}
+.sub b{font-weight:400;color:var(--ink)}
+.cta{margin-top:clamp(22px,3.8vh,36px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,1.8vh,16px)}
+#go{cursor:pointer;font:600 clamp(22px,2vw,30px)/1 Geist,system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;padding:1em 2.6em;min-width:220px;color:#000;background:#fff;border:0;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 14px 50px rgba(255,255,255,.14);transition:transform .3s cubic-bezier(.2,1.5,.4,1),box-shadow .3s}
+#go:hover:not(:disabled),#go:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 18px 70px rgba(255,255,255,.26);outline:none}
+#go:active:not(:disabled){transform:translateY(1px)}
+#go:disabled{cursor:wait;background:rgba(255,255,255,.14);color:var(--soft);box-shadow:none}
+#msg{font:400 clamp(10px,.78vw,12px)/1.6 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+#msg:empty{display:none}
+/* below the first screen: the game in words, for anyone who scrolls and for search engines. Gone while you play */
+.about{position:absolute;top:100vh;left:0;right:0;z-index:3;padding:clamp(56px,9vh,96px) 24px clamp(64px,10vh,104px);background:#050505;border-top:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.72);font-weight:300;font-size:17px;line-height:1.65}
+#ov.hide~.about{display:none}
+.about>div{max-width:720px;margin:0 auto}
+.about h2{margin:0 0 20px;font-weight:500;font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.03em;color:#fff}
+.about h3{margin:40px 0 12px;font-weight:500;font-size:20px;line-height:1.3;letter-spacing:-.01em;color:#fff}
+.about p,.about li,.about dd{margin:0 0 12px}.about ol{margin:0;padding-left:22px}.about dl{margin:0}.about dt{margin:18px 0 4px;font-weight:400;color:#fff}
+.about a{color:#fff;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4)}.about a:hover{text-decoration-color:#fff}
+.about .play{display:inline-block;margin:32px 18px 0 0;padding:.85em 1.6em;border-radius:12px;background:#fff;color:#000;text-decoration:none;font-weight:500}
+.about .by{margin-top:44px;font:400 12px/1.6 'Geist Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+/* studio footer, same as the other NXT/WebXR games */
+.credit{--k:rgba(255,255,255,.55);position:relative;flex:0 0 var(--bar);display:flex;align-items:center;gap:18px;padding:0 clamp(16px,3.2vw,48px);background:#000;color:#fff;text-decoration:none;font:400 13px/1 Geist,system-ui,sans-serif}
+.credit::before{content:'';position:absolute;inset:0 0 auto;height:1px;background:rgba(255,255,255,.09)}
+.credit img{height:40px;width:40px;border-radius:10px;filter:grayscale(1) contrast(1.1);opacity:.9;transition:opacity .4s}
+.credit .who{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.credit .name{font-weight:500;font-size:clamp(13px,1.05vw,15px);letter-spacing:-.01em;color:#f4f4f5}
+.credit .mono,.credit .url{font:400 clamp(9.5px,.72vw,11px)/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
+.credit .line{flex:1;height:1px;min-width:24px;background:rgba(255,255,255,.14) linear-gradient(90deg,transparent,#fff,transparent) no-repeat -40% 0/30% 100%;transition:background-position 1s cubic-bezier(.3,.7,.2,1)}
+.credit .go{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.credit .url{color:#f4f4f5;letter-spacing:.04em;text-transform:none;font-size:clamp(11px,.85vw,12.5px)}
+.credit .arr{display:inline-block;margin-left:4px;transition:translate .35s cubic-bezier(.3,.7,.2,1)}
+.credit:hover .line,.credit:focus-visible .line{background-position:140% 0}
+.credit:hover .arr,.credit:focus-visible .arr{translate:2px -2px}
+.credit:hover img,.credit:focus-visible img{opacity:1}
+@media (max-aspect-ratio:1/1){.label{left:24px;right:24px;top:auto;bottom:4vh;translate:none;width:auto}h1{font-size:min(14.6vw,100px)}.sub{white-space:normal;font-size:clamp(17px,4.6vw,24px);text-wrap:balance}.sub br{display:none}#msg{white-space:normal;text-wrap:balance}.vig{background:linear-gradient(0deg,rgba(0,0,0,.96) 26%,transparent 64%)}}
+@media (max-width:760px){.credit .mono,.credit .line{display:none}.credit .go{margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@keyframes in{to{opacity:1}}
+@keyframes lay{to{transform:none}}
+@keyframes roll{0%{opacity:1;right:100%;rotate:-540deg}100%{opacity:1;right:0;rotate:0deg}}
+@keyframes wob{0%,100%{rotate:0deg}25%{rotate:7deg}75%{rotate:-7deg}}
+/* the trail cam: after a game its frames wait here, printed, with the best one big */
+.trail{position:absolute;right:clamp(20px,5vw,84px);top:50%;translate:0 -50%;width:min(36vw,500px);z-index:3;opacity:0;animation:in 1s .2s ease-out forwards}
+.trail .print{display:block;width:100%;background:#efe5cf;padding:10px 10px 34px;box-sizing:border-box;rotate:-2.2deg;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.trail .print img{display:block;width:100%;filter:contrast(1.04)}
+.trail .row{display:flex;gap:8px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.trail .row img{width:64px;height:auto;border:3px solid #f4f2ec;cursor:pointer;opacity:.75;transition:opacity .2s}
+.trail .row img:hover,.trail .row img.on{opacity:1}
+.trail .save{margin-left:auto;font:500 13px/1 'Geist Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#000;background:#fff;border-radius:999px;padding:12px 18px;text-decoration:none}
+@media (max-width:820px),(max-aspect-ratio:1/1){.trail{position:relative;right:auto;top:auto;translate:none;width:auto;margin:0 20px 24px}}
+</style></head><body>
+<div id="ov">
+  <main class="poster">
+    <i class="vig"></i>
+    <div class="label">
+      <div class="no"><img src="nxtwebxr.png" alt="NXT/WebXR"><span>A <b>NXT/WebXR</b> game</span></div>
+      <div class="t"><h1>Sticky Fingers</h1>
+        <div class="tape" aria-hidden="true"><i class="egg"></i></div></div>
+      <div class="sub"><b>She ate every hen in the valley. Now she has laid eggs.</b> <br>Eat every one before they hatch into more of her.</div>
+      <div class="cta"><button id="go" disabled>Loading</button><div id="msg"></div></div>
+    </div>
+    <section class="trail hide" id="trail" aria-label="Trail cam"><a class="print" id="trail-big" download="sticky-fingers-trailcam.jpg"><img alt="Trail cam frame from your game" id="trail-img"></a><div class="row" id="trail-row"><a class="save" id="trail-save" download="sticky-fingers-trailcam.jpg">⬇ Save</a></div></section>
+  </main>
+  <a class="credit" id="nxt" href="https://www.nxtwebxr.com/?ref=stickyfingers" aria-label="A NXT/WebXR production. Explore more free WebXR experiences on nxtwebxr.com">
+    <img src="nxtwebxr.png" alt="" width="160" height="160">
+    <span class="who"><span class="name">A NXT/WebXR production</span><span class="mono">Sticky Fingers · 2026</span></span>
+    <i class="line"></i>
+    <span class="go"><span class="mono">More free WebXR experiences</span><span class="url">nxtwebxr.com<span class="arr">↗</span></span></span>
+  </a>
+</div>
+<section class="about" id="about" aria-labelledby="about-title"><div>
+<h2 id="about-title">About Sticky Fingers</h2>
+<p>Sticky Fingers is a free game for Meta Quest 3 that runs straight in the headset's web browser: no app store, no download and no payment. A three-eyed monster ate every hen in the valley and laid her own eggs in the nest. The nest is put on the table in front of you, in your own room, with her coiled round it asleep. You are there to eat the eggs before they hatch.</p>
+<p>It is played sitting down, with bare hands and nothing else. While she snores, pinch an egg out of the nest and bring it to your mouth: you chew, shell and yolk fly out, you swallow. When the snoring stops and a growl climbs out of it, she is waking up. Freeze. She does not see a hand, she sees a hand move, and she takes a finger from any hand that does. You have ten.</p>
+<p>Greed pays and greed costs. Every egg you swallow in the same sleep is worth more than the last one, so two hands and a full mouth score best. But three eggs make a burp, and burps wake her. Golden eggs are worth five. Purple eggs are rotten and come straight back up, loudly. Some eggs have something moving inside, and if you hold one too long it hatches in your hand, or in your mouth. There are three nests, a tail that sweeps the table, a second head, and at the end one very large egg.</p>
+<h3>How to play</h3>
+<ol>
+<li>Open this page in your headset's browser and press Play. Sit at a table, or anywhere with a little room in front of you. Watch the first half minute: an old film shows what she did to the valley, then she lays her eggs and goes to sleep. Pinch to skip it.</li>
+<li>While she snores, pinch an egg between thumb and finger, carry it across the tape and up to your mouth. The first time, a ring of light shows you which egg and a trail of light shows you where it goes. Nothing in the game needs reading: the sign speaks in pictures.</li>
+<li>When she stirs, stop moving. Hands on your side of the tape are safe. A hand over the nest stays where it is until she sighs and puts her head down again. If your mouth is full, do not chew.</li>
+<li>When you feel a burp coming, cover your mouth with your hand. When her tail rattles, lift your hands off the table.</li>
+<li>Somebody left a trail camera at the nest. It catches your worst moments, and at the end it prints the best one onto the table for you to pick up. Take one more egg from the nest to play again. When you take the headset off, the camera's frames are waiting on this page to save.</li>
+</ol>
+<h3>What you need</h3>
+<p>A Meta Quest 3 and its built-in browser, with hand tracking switched on. Sticky Fingers is built for Quest 3 in mixed reality; other WebXR headsets with passthrough and hand tracking, such as Quest 3S, should run it too. It is played seated: everything you touch is inside arm's reach. A game takes about five minutes. Free to play, with no download, no account and no payment.</p>
+<h3>Questions</h3>
+<dl>
+<dt>Is Sticky Fingers free?</dt><dd>Yes. There is nothing to buy, nothing to install and no account to make. It opens in the headset's browser.</dd>
+<dt>Do I need controllers?</dt><dd>No. It is made for hand tracking and nothing else: you pinch an egg, carry it to your mouth, and hold your hands still when she looks.</dd>
+<dt>Can I play sitting down?</dt><dd>Yes, it is made for it. The nest is placed in front of you at table height, and everything you touch is within arm's reach of a chair.</dd>
+<dt>How gory is it?</dt><dd>Bloody, in a horror-film way. She bites fingers off, they are swallowed, the stump squirts for a while, and a rotten egg comes back up over the table. The fingers are not yours and all ten are back when you start again. It is not a game for small children.</dd>
+<dt>How long does a game take?</dt><dd>About five minutes: three nests and one very large egg. Then you play it again for a better score, with more fingers left.</dd>
+<dt>Does it work without a headset?</dt><dd>The page shows the nest on any device, and on a computer you can try it with the mouse as a hand: click to pinch, scroll to lift, lift an egg high to eat it. It is made to be played in a headset.</dd>
+</dl>
+<h3>More free WebXR games on NXT/WebXR</h3>
+<p>Sticky Fingers is a NXT/WebXR game. <a href="https://www.nxtwebxr.com/">NXT/WebXR</a> is the front page of the immersive internet: <a href="https://www.nxtwebxr.com/games/">free WebXR games</a> and experiences that open in your headset's browser, with nothing to install. Start with the <a href="https://www.nxtwebxr.com/guides/best-free-webxr-games/">best free WebXR games</a>, the <a href="https://www.nxtwebxr.com/webxr-games/hand-tracking/">hand-tracking games</a> or the <a href="https://www.nxtwebxr.com/webxr-games/mixed/">mixed-reality games</a>.</p>
+<p>From the same studio: <a href="https://www.nxtwebxr.com/backbeat/">Backbeat</a>, a real drum kit in your room; <a href="https://www.nxtwebxr.com/fulldraw/">Full Draw</a>, tournament archery with your bare hands; <a href="https://www.nxtwebxr.com/holorange/">HoloRange</a>, a mixed-reality hologram shooting range; and <a href="https://www.nxtwebxr.com/diehaende/">die Hände</a>, a mixed-reality experience played with your bare hands.</p>
+<p>New to this? Read <a href="https://www.nxtwebxr.com/guides/what-is-webxr/">what WebXR is</a>, <a href="https://www.nxtwebxr.com/guides/how-to-play-webxr-games-on-meta-quest/">how to play WebXR games on Meta Quest</a> and where to find <a href="https://www.nxtwebxr.com/guides/meta-quest-browser-games/">Meta Quest browser games</a>.</p>
+<p><a class="play" href="#">Play Sticky Fingers ↑</a><a href="https://www.nxtwebxr.com/">More free WebXR games on NXT/WebXR</a></p>
+<p class="by">Sticky Fingers · a NXT/WebXR game · by <a href="https://x.com/Haulik" rel="author">Morten Haulik</a></p>
+</div></section>
+<script type="module" src="game.js"></script>
+<script>/* the trail cam's frames from the game you just played (kept in this browser only, for half an hour) */
+try { const d = JSON.parse(localStorage.getItem('sf-trail') || 'null'); if (d && d.best && Date.now() - d.t < 18e5) { const $ = id => document.getElementById(id), show = u => { $('trail-img').src = u; $('trail-big').href = $('trail-save').href = u; };
+  show(d.best); (d.all || []).forEach(u => { const i = new Image(); i.src = u; i.alt = ''; if (u === d.best) i.className = 'on'; i.onclick = () => { show(u); document.querySelectorAll('#trail-row img').forEach(x => x.className = x === i ? 'on' : ''); }; $('trail-row').insertBefore(i, $('trail-save')); }); $('trail').classList.remove('hide'); } } catch (e) { }
+</script>
+</body></html>
