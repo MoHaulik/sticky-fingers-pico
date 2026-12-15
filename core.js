@@ -11,7 +11,7 @@ export const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, 
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.setClearColor(0x000000, 0);
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFramebufferScaleFactor(1); renderer.xr.setFoveation(1); // Backbeat's numbers: scale 1, full foveation, 72 Hz held
 renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
-export const QUEST = /OculusBrowser|Quest/i.test(navigator.userAgent);
+export const QUEST = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = QUEST ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
 export const T = new THREE.Group(); scene.add(T);      // table space: origin on the table top in front of you, -z away from you, +x your right, metres
 export const S = { sim: QS.has('sim'), poster: true, ar: false, eye: 1.2, t: 0, floor: 0, sink: 4, rate: 1, dark: 0, darkT: 0, blink: 0 }, M = { x: 0, y: 0, down: false, h: .06 };
