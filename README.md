@@ -19,8 +19,8 @@ Run it with the PICO CLI: `pico-cli emulator start`, then `pico-cli app install`
 
 ## Port plan
 - [x] Native Spatial SDK project (Kotlin, Mixed Stage)
-- [ ] Game rules ported to Kotlin, with tests
-- [ ] Hand tracking, nest, eggs and mother rendered natively
+- [x] Game rules ported to Kotlin, with tests
+- [x] Hand tracking, nest, eggs and mother rendered natively (compiles; emulator check pending)
 - [ ] Verified in the PICO emulator, demo video under 3 minutes
 
 ## The WebXR original
