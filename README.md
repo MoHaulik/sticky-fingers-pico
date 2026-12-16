@@ -4,6 +4,8 @@ A hands-first mixed-reality heist: steal eggs from under a sleeping monster with
 
 Originally built in WebXR (Three.js) for [NXT/WebXR](https://nxtwebxr.com). This repo is its **native port to PICO OS 6** (PICO Space Pro) for the PICO Space Program, built with the PICO Spatial SDK in Kotlin.
 
+**Plan and status for the competition: [PICO.md](PICO.md).**
+
 ## Native PICO app (`pico/`)
 A native Kotlin port built with the **PICO Spatial SDK 6.3** (Android track), not a web wrapper.
 
